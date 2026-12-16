@@ -1,0 +1,262 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  background: #ffffff;
+  color: #111;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* 顶部栏 */
+.topbar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0 12px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.menu-btn {
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: #111;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.menu-btn:hover {
+  background: #f2f2f2;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 8px;
+}
+
+.top-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e5e7eb;
+}
+
+.topbar h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* 抽屉 */
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100%;
+  background: #111827;
+  color: #fff;
+  z-index: 30;
+  padding-top: 20px;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 12px 20px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+}
+
+.drawer-nav a {
+  color: #e5e7eb;
+  text-decoration: none;
+  padding: 14px 20px;
+  font-size: 15px;
+}
+
+.drawer-nav a:active {
+  background: rgba(255,255,255,.1);
+}
+
+/* 遮罩 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 主区域 */
+main#app {
+  flex: 1;
+  overflow: hidden;
+  background: #fff;
+}
+
+.view {
+  display: none;
+  height: 100%;
+  padding: 0 14px;
+}
+
+.view.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 时间分隔 */
+.time-divider {
+  text-align: center;
+  font-size: 13px;
+  color: #8e8e93;
+  margin: 18px 0 12px;
+  font-weight: 500;
+}
+
+/* 消息列表 */
+.message-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px 10px;
+}
+
+/* 气泡通用 */
+.msg {
+  max-width: 78%;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.4;
+  word-break: break-word;
+  font-weight: 500;
+}
+
+/* 对方：左侧灰气泡 */
+.msg.ai {
+  align-self: flex-start;
+  background: #f2f2f2;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+/* 自己：右侧蓝气泡 */
+.msg.me {
+  align-self: flex-end;
+  background: #3388e0;
+  color: #fff;
+  margin-top: 8px;
+  margin-bottom: 6px;
+}
+
+/* 底部输入栏 */
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px 14px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.plus-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #f2f2f2;
+  color: #111;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.input-wrap {
+  flex: 1;
+  height: 42px;
+  background: #f2f2f2;
+  border-radius: 21px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0 16px;
+}
+
+.input-wrap input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: #111;
+  min-width: 0;
+}
+
+.input-wrap input::placeholder {
+  color: #8e8e93;
+}
+
+.send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #3388e0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 占位 */
+.placeholder {
+  margin: auto;
+  color: #6b7280;
+  font-size: 15px;
+}

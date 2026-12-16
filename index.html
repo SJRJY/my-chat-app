@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>聊天</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <button id="menuBtn" class="menu-btn" aria-label="菜单" aria-controls="drawer" aria-expanded="false">☰</button>
+
+    <div class="topbar-center">
+      < img id="topAvatar" class="top-avatar"
+           src="https://api.dicebear.com/7.x/bottts/svg?seed=lele"
+           alt="头像">
+      <h1 id="viewTitle">聊天</h1>
+    </div>
+  </header>
+
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header">我的功能</div>
+    <nav class="drawer-nav">
+      <a href=" " data-view="chat">💬 聊天</a >
+      <a href="#moments" data-view="moments">📸 朋友圈</a >
+      <a href="#reminders" data-view="reminders">⏰ 提醒备忘录</a >
+      <a href="#music" data-view="music">🎵 一起听歌</a >
+      <a href="#profile" data-view="profile">👤 头像/设置</a >
+    </nav>
+  </aside>
+
+  <div id="overlay" class="overlay"></div>
+
+  <main id="app">
+
+    <!-- 聊天主页面 -->
+    <section id="view-chat" class="view active">
+      <div id="messageList" class="message-list">
+        <div class="time-divider">今天 12:30</div>
+        <div class="msg ai">你好，今天想聊点什么？</div>
+      </div>
+
+      <form id="chatForm" class="chat-form">
+        <button type="button" class="plus-btn" aria-label="更多">+</button>
+
+        <div class="input-wrap">
+          <input id="chatInput" type="text" placeholder="说点什么..." autocomplete="off">
+          <button id="sendBtn" type="submit" class="send-btn" aria-label="发送">↑</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 朋友圈占位 -->
+    <section id="view-moments" class="view">
+      <div class="placeholder">朋友圈功能开发中...</div>
+    </section>
+
+    <!-- 提醒备忘录占位 -->
+    <section id="view-reminders" class="view">
+      <div class="placeholder">提醒备忘录开发中...</div>
+    </section>
+
+    <!-- 一起听歌占位 -->
+    <section id="view-music" class="view">
+      <div class="placeholder">一起听歌开发中...</div>
+    </section>
+
+    <!-- 头像/设置占位 -->
+    <section id="view-profile" class="view">
+      <div class="placeholder">头像/设置开发中...</div>
+    </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/moments.js"></script>
+  <script src="js/reminders.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
