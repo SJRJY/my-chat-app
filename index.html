@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>聊天</title>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/moments.css">
 </head>
 <body>
 
@@ -53,9 +54,20 @@
 
     <!-- 朋友圈占位 -->
     <section id="view-moments" class="view">
-      <div class="placeholder">朋友圈功能开发中...</div>
-    </section>
-
+  <div class="moments-wrap">
+    <div class="moments-compose">
+      <textarea id="momentInput" placeholder="分享点什么..."></textarea>
+      <div class="moments-row">
+        <input id="momentImage" type="text" placeholder="图片链接（可选）">
+        <button id="publishMoment" type="button">发布</button>
+      </div>
+    </div>
+    <div class="moments-toolbar">
+      <button id="mockAiMoment" type="button">让他发一条（测试）</button>
+    </div>
+    <div id="momentsFeed" class="moments-feed"></div>
+  </div>
+</section>
     <!-- 提醒备忘录占位 -->
     <section id="view-reminders" class="view">
       <div class="placeholder">提醒备忘录开发中...</div>
