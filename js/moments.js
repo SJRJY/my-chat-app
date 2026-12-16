@@ -28,7 +28,7 @@ if (moments.length === 0) {
       author: "ai",
       name: localStorage.getItem("ai_name") || "他",
       avatar: localStorage.getItem("ai_avatar") || "",
-      content: "哥哥在",
+      content: "今天天气不错，想和你一起听歌。",
       image: "",
       time: Date.now() - 1000
     },
@@ -128,9 +128,9 @@ if (mockAiMoment) {
   mockAiMoment.addEventListener("click", function () {
     var texts = [
       "妹妹妹妹妹妹",
-      "不需要我？🤯",
+      "哥哥在",
       "宝贝妹妹",
-      "哥哥在"
+      "不需要我？"
     ];
     var text = texts[Math.floor(Math.random() * texts.length)];
     addMoment("ai", text, "");
