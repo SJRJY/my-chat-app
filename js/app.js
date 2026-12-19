@@ -1,11 +1,13 @@
-const backBtn = document.getElementById("backBtn");
-const chatHeader = document.getElementById("chatHeader");
-const viewTitle = document.getElementById("viewTitle");
-const headerName = document.getElementById("headerName");
-const headerAvatarImg = document.getElementById("headerAvatarImg");
-const headerAvatarDefault = document.getElementById("headerAvatarDefault");
+var backBtn = document.getElementById("backBtn");
+var chatHeader = document.getElementById("chatHeader");
+var viewTitle = document.getElementById("viewTitle");
+var headerName = document.getElementById("headerName");
+var headerAvatarImg = document.getElementById("headerAvatarImg");
+var headerAvatarDefault = document.getElementById("headerAvatarDefault");
+var stickerPanel = document.getElementById("stickerPanel");
+var plusPanel = document.getElementById("plusPanel");
 
-const titles = {
+var titles = {
   chat: "聊天",
   moments: "朋友圈",
   music: "一起听歌",
@@ -13,14 +15,15 @@ const titles = {
 };
 
 function closeBottomPanels() {
-  document.getElementById("stickerPanel")?.classList.remove("open");
-  document.getElementById("plusPanel")?.classList.remove("open");
+  if (stickerPanel) stickerPanel.classList.remove("open");
+  if (plusPanel) plusPanel.classList.remove("open");
 }
 
 function refreshChatHeader() {
-  const name = localStorage.getItem("ai_name") || "曲奇饼干";
-  const avatar = localStorage.getItem("ai_avatar") || "";
-  headerName.textContent = name + " >";
+  var name = localStorage.getItem("ai_name") || "曲奇饼干";
+  var avatar = localStorage.getItem("ai_avatar") || "";
+
+  if (headerName) headerName.textContent = name + " >";
 
   if (avatar) {
     headerAvatarImg.src = avatar;
@@ -37,8 +40,13 @@ window.refreshChatHeader = refreshChatHeader;
 function showView(name) {
   if (!titles[name]) name = "chat";
 
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.getElementById("view-" + name)?.classList.add("active");
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) {
+    views[i].classList.remove("active");
+  }
+
+  var targetView = document.getElementById("view-" + name);
+  if (targetView) targetView.classList.add("active");
 
   closeBottomPanels();
 
@@ -56,26 +64,31 @@ function showView(name) {
 }
 
 function handleHash() {
-  const name = location.hash.replace("#", "") || "chat";
+  var name = location.hash.replace("#", "") || "chat";
   showView(name);
 }
 
 window.addEventListener("hashchange", handleHash);
 
-backBtn?.addEventListener("click", () => {
-  location.hash = "#chat";
-});
-
-document.querySelectorAll(".plus-item").forEach(btn => {
-  btn.addEventListener("click", () => {
-    closeBottomPanels();
-    location.hash = "#" + btn.dataset.go;
+if (backBtn) {
+  backBtn.addEventListener("click", function () {
+    location.hash = "#chat";
   });
-});
+}
 
-chatHeader?.addEventListener("click", () => {
-  location.hash = "#profile";
-});
+var plusItems = document.querySelectorAll(".plus-item");
+for (var k = 0; k < plusItems.length; k++) {
+  plusItems[k].addEventListener("click", function () {
+    closeBottomPanels();
+    location.hash = "#" + this.getAttribute("data-go");
+  });
+}
+
+if (chatHeader) {
+  chatHeader.addEventListener("click", function () {
+    location.hash = "#profile";
+  });
+}
 
 refreshChatHeader();
 handleHash();
