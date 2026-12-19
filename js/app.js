@@ -20,7 +20,7 @@ function closeBottomPanels() {
 }
 
 function refreshChatHeader() {
-  var name = localStorage.getItem("ai_name") || "曲奇饼干";
+  var name = localStorage.getItem("ai_name") || "夏以昼";
   var avatar = localStorage.getItem("ai_avatar") || "";
 
   if (headerName) headerName.textContent = name + " >";
