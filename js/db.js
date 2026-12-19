@@ -20,8 +20,6 @@ function onAuthReady(cb) {
 function fireAuthReady() {
   if (appAuthed) return;
   appAuthed = true;
-  var modal = document.getElementById("loginModal");
-  if (modal) modal.style.display = "none";
 
   var list = authReadyCallbacks.slice();
   authReadyCallbacks = [];
@@ -30,65 +28,5 @@ function fireAuthReady() {
   }
 }
 
-function showLogin(msg) {
-  var modal = document.getElementById("loginModal");
-  var msgEl = document.getElementById("loginMsg");
-  if (modal) modal.style.display = "flex";
-  if (msgEl && msg) msgEl.textContent = msg;
-}
-
-function initAuth() {
-  var btn = document.getElementById("loginBtn");
-  var emailEl = document.getElementById("loginEmail");
-  var passEl = document.getElementById("loginPassword");
-  var msgEl = document.getElementById("loginMsg");
-
-  if (btn) {
-    btn.onclick = function () {
-      var email = emailEl.value.trim();
-      var password = passEl.value;
-
-      if (!email || !password) {
-        msgEl.textContent = "请输入邮箱和密码";
-        return;
-      }
-      if (!sb) {
-        msgEl.textContent = "请先填写 db.js 里的 URL 和 Key";
-        return;
-      }
-
-      msgEl.textContent = "登录中...";
-      sb.auth.signInWithPassword({
-        email: email,
-        password: password
-      }).then(function (res) {
-        if (res.error) {
-          msgEl.textContent = res.error.message || "登录失败";
-        } else {
-          msgEl.textContent = "";
-          fireAuthReady();
-        }
-      }).catch(function (err) {
-        msgEl.textContent = (err && err.message) || "登录失败";
-      });
-    };
-  }
-
-  if (!sb) {
-    showLogin("请先填写 js/db.js 的 URL 和 anon key");
-    return;
-  }
-
-  sb.auth.getSession().then(function (res) {
-    var session = res && res.data ? res.data.session : null;
-    if (session) {
-      fireAuthReady();
-    } else {
-      showLogin("");
-    }
-  }).catch(function () {
-    showLogin("");
-  });
-}
-
-initAuth();// JavaScript Document
+// 不做登录，直接进入可用状态
+fireAuthReady();
