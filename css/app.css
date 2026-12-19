@@ -124,6 +124,9 @@ main#app {
   font-size: 16px;
   line-height: 1.45;
   word-break: break-word;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
 }
 
 .msg.ai {
@@ -131,6 +134,7 @@ main#app {
   background: #ededed;
   color: #222;
   border-radius: 20px 20px 20px 6px;
+  word-break: break-word;
 }
 
 .msg.me {
@@ -138,6 +142,7 @@ main#app {
   background: #2b74ff;
   color: #ffffff;
   border-radius: 20px 20px 6px 20px;
+  word-break: break-word;
 }
 
 .msg.emoji-only {
