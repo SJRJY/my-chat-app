@@ -1,156 +1,88 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html, body {
-  height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+/* 白色聊天页 */
+body {
   background: #ffffff;
   color: #111;
 }
 
-body {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  overflow: hidden;
+#view-chat {
+  background: #ffffff;
+  padding: 0;
 }
 
-/* 顶部栏 */
+/* 顶部栏图一样式 */
 .topbar {
-  height: 56px;
-  display: flex;
-  align-items: center;
+  height: auto;
+  min-height: 76px;
+  padding: 10px 12px 8px;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+  justify-content: space-between;
   position: relative;
-  padding: 0 12px;
-  background: #fff;
-  flex-shrink: 0;
 }
 
 .menu-btn {
-  border: none;
-  background: transparent;
   font-size: 24px;
-  line-height: 1;
-  padding: 6px 10px;
-  cursor: pointer;
-  border-radius: 8px;
-  color: #111;
-  transition: background 0.2s ease;
-  flex-shrink: 0;
+  color: #2b8cff;
+  padding: 6px 8px;
 }
 
-.menu-btn:hover {
-  background: #f2f2f2;
+.chat-header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
-.topbar-center {
+.chat-header-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #d1d5db;
+  color: #fff;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-left: 8px;
-}
-
-.top-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #e5e7eb;
-}
-
-.topbar h1 {
-  font-size: 18px;
-  font-weight: 600;
-  color: #111;
-}
-
-/* 抽屉 */
-.drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 240px;
-  height: 100%;
-  background: #111827;
-  color: #fff;
-  z-index: 30;
-  padding-top: 20px;
-  transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.drawer.open {
-  transform: translateX(0);
-}
-
-.drawer-header {
-  padding: 12px 20px 18px;
-  font-size: 16px;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(255,255,255,.12);
-}
-
-.drawer-nav {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 0;
-}
-
-.drawer-nav a {
-  color: #e5e7eb;
-  text-decoration: none;
-  padding: 14px 20px;
-  font-size: 15px;
-}
-
-.drawer-nav a:active {
-  background: rgba(255,255,255,.1);
-}
-
-/* 遮罩 */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.45);
-  z-index: 20;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-
-.overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* 主区域 */
-main#app {
-  flex: 1;
+  justify-content: center;
   overflow: hidden;
-  background: #fff;
 }
 
-.view {
-  display: none;
+.chat-header-avatar img {
+  width: 100%;
   height: 100%;
-  padding: 0 14px;
+  object-fit: cover;
 }
 
-.view.active {
-  display: flex;
-  flex-direction: column;
+.chat-header-name {
+  font-size: 12px;
+  color: #6b7280;
 }
 
-/* 时间分隔 */
-.time-divider {
-  text-align: center;
-  font-size: 13px;
-  color: #8e8e93;
-  margin: 18px 0 12px;
-  font-weight: 500;
+.view-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6px;
+  font-size: 15px;
+  display: none;
+}
+
+/* 切到其他视图时显示标题、隐藏头像 */
+body:not(.on-chat) .chat-header-center {
+  display: none;
+}
+body:not(.on-chat) .view-title {
+  display: block;
+}
+body.on-chat .view-title {
+  display: none;
+}
+
+.topbar-placeholder {
+  width: 40px;
 }
 
 /* 消息列表 */
@@ -159,104 +91,208 @@ main#app {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 6px 4px 10px;
+  gap: 8px;
+  padding: 12px 12px 8px;
+  background: #ffffff;
 }
 
-/* 气泡通用 */
+/* 对方：灰底黑字 */
 .msg {
   max-width: 78%;
-  padding: 10px 16px;
-  border-radius: 20px;
+  padding: 10px 14px;
+  border-radius: 18px;
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.45;
   word-break: break-word;
-  font-weight: 500;
 }
 
-/* 对方：左侧灰气泡 */
 .msg.ai {
   align-self: flex-start;
-  background: #f2f2f2;
-  color: #111;
-  margin-bottom: 6px;
+  background: #e9e9eb;
+  color: #111111;
+  border: none;
+  border-bottom-left-radius: 6px;
 }
 
-/* 自己：右侧蓝气泡 */
+/* 我：蓝底白字 */
 .msg.me {
   align-self: flex-end;
-  background: #3388e0;
-  color: #fff;
-  margin-top: 8px;
-  margin-bottom: 6px;
+  background: #2b8cff;
+  color: #ffffff;
+  border: none;
+  border-bottom-right-radius: 6px;
 }
 
-/* 底部输入栏 */
+/* 表情包 */
+.msg img.chat-sticker {
+  max-width: 120px;
+  max-height: 120px;
+  display: block;
+}
+
+.msg.emoji-only {
+  background: transparent !important;
+  border: none;
+  font-size: 42px;
+  padding: 0 6px;
+}
+
+/* 输入栏 */
 .chat-form {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 2px 14px;
-  background: #fff;
-  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
 }
 
-.plus-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: #f2f2f2;
-  color: #111;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.input-wrap {
+.chat-form input {
   flex: 1;
   height: 42px;
-  background: #f2f2f2;
+  border: 1px solid #e5e7eb;
   border-radius: 21px;
-  display: flex;
-  align-items: center;
-  padding: 0 5px 0 16px;
+  padding: 0 14px;
+  font-size: 15px;
+  background: #fff;
 }
 
-.input-wrap input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 16px;
-  color: #111;
-  min-width: 0;
-}
-
-.input-wrap input::placeholder {
-  color: #8e8e93;
-}
-
-.send-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: #3388e0;
+.chat-form .send-btn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 21px;
+  background: #2b8cff;
   color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
+  border: none;
+}
+
+.circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #111;
+  font-size: 22px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-/* 占位 */
-.placeholder {
-  margin: auto;
-  color: #6b7280;
+/* 表情面板保持之前样式，追加 */
+.sticker-panel {
+  display: none;
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.sticker-panel.open { display: block; }
+
+/* 一起听歌弹窗 */
+.music-popup {
+  display: none;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 70px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  z-index: 25;
+}
+
+.music-popup.open {
+  display: block;
+}
+
+.music-popup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.music-popup-head button {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  color: #6b7280;
+}
+
+.music-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.music-controls input {
+  flex: 1;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.music-upload-label {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: #111827;
+  color: #fff;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.music-upload-label input {
+  display: none;
+}
+
+#musicAudio {
+  width: 100%;
+  height: 36px;
+  margin-bottom: 8px;
+}
+
+.music-ai-row {
+  display: flex;
+  gap: 8px;
+}
+
+.music-ai-row input {
+  flex: 1;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.music-ai-row button {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: none;
+  background: #2b8cff;
+  color: #fff;
+  font-size: 13px;
+}
+
+.music-comment {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #111;
+  line-height: 1.5;
+}
+
+#view-chat {
+  position: relative;
 }
