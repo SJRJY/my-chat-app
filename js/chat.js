@@ -1,4 +1,4 @@
-﻿var chatForm = document.getElementById("chatForm");
+var chatForm = document.getElementById("chatForm");
 var chatInput = document.getElementById("chatInput");
 var messageList = document.getElementById("messageList");
 var plusBtn = document.getElementById("plusBtn");
@@ -8,6 +8,9 @@ var stickerPanel = document.getElementById("stickerPanel");
 var stickerGrid = document.getElementById("stickerGrid");
 var stickerUpload = document.getElementById("stickerUpload");
 var sendBtn = document.getElementById("sendBtn");
+
+var CHAT_KEY = "chat_history_v1";
+var STICKER_KEY = "sticker_library_v1";
 
 var DEFAULT_STICKERS = [
   { id: "e1", type: "emoji", value: "😀" },
@@ -20,6 +23,18 @@ var DEFAULT_STICKERS = [
 
 var chatHistory = [];
 var stickerLibrary = [];
+
+function loadJSON(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch (err) {
+    return fallback;
+  }
+}
+
+function saveJSON(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
 
 function findSticker(id) {
   for (var i = 0; i < stickerLibrary.length; i++) {
@@ -52,6 +67,7 @@ function deleteMessageById(msgId) {
   }
 
   chatHistory = newList;
+  saveJSON(CHAT_KEY, chatHistory);
 
   var nodes = messageList.querySelectorAll(".msg");
   for (var j = 0; j < nodes.length; j++) {
@@ -100,6 +116,7 @@ function openDeleteMenu(msgId) {
   delBtn.style.background = "#fff";
   delBtn.style.color = "#e53935";
   delBtn.style.fontSize = "16px";
+  delBtn.style.cursor = "pointer";
 
   delBtn.onclick = function () {
     deleteMessageById(msgId);
@@ -116,6 +133,7 @@ function openDeleteMenu(msgId) {
   cancelBtn.style.background = "#fff";
   cancelBtn.style.color = "#333";
   cancelBtn.style.fontSize = "16px";
+  cancelBtn.style.cursor = "pointer";
 
   cancelBtn.onclick = function () {
     closeActionMenu();
@@ -228,6 +246,7 @@ function addMessage(role, type, content) {
   };
 
   chatHistory.push(msg);
+  saveJSON(CHAT_KEY, chatHistory);
   renderMessage(msg);
   messageList.scrollTop = messageList.scrollHeight;
 
@@ -268,11 +287,40 @@ function renderStickerLibrary() {
   }
 }
 
-function loadStickers() {
+function initLocalData() {
+  chatHistory = loadJSON(CHAT_KEY, []);
+  stickerLibrary = loadJSON(STICKER_KEY, DEFAULT_STICKERS);
+
+  if (!Array.isArray(stickerLibrary) || stickerLibrary.length === 0) {
+    stickerLibrary = DEFAULT_STICKERS.slice();
+    saveJSON(STICKER_KEY, stickerLibrary);
+  }
+
+  if (chatHistory.length === 0) {
+    chatHistory.push({
+      id: "init_" + Date.now(),
+      role: "ai",
+      type: "text",
+      content: "你好，今天想聊点什么？",
+      time: Date.now()
+    });
+    saveJSON(CHAT_KEY, chatHistory);
+  }
+
+  renderAllMessages();
+  renderStickerLibrary();
+}
+
+function loadFromSupabase() {
   if (!sb) return;
+
   sb.from("stickers").select("*").order("time", { ascending: true }).then(function (res) {
     var rows = res && res.data ? res.data : [];
-    if (rows.length === 0) {
+    if (rows.length > 0) {
+      stickerLibrary = rows;
+      saveJSON(STICKER_KEY, stickerLibrary);
+      renderStickerLibrary();
+    } else {
       var inserts = [];
       for (var i = 0; i < DEFAULT_STICKERS.length; i++) {
         inserts.push({
@@ -282,35 +330,21 @@ function loadStickers() {
           time: Date.now() + i
         });
       }
-      stickerLibrary = DEFAULT_STICKERS.slice();
       sb.from("stickers").insert(inserts);
-    } else {
-      stickerLibrary = rows;
-    }
-    renderStickerLibrary();
-    loadMessages();
-  });
-}
-
-function loadMessages() {
-  if (!sb) return;
-  sb.from("messages").select("*").order("time", { ascending: true }).then(function (res) {
-    chatHistory = res && res.data ? res.data : [];
-
-    if (chatHistory.length === 0) {
-      var hello = {
-        id: "init_" + Date.now(),
-        role: "ai",
-        type: "text",
-        content: "你好，今天想聊点什么？",
-        time: Date.now()
-      };
-      chatHistory.push(hello);
-      sb.from("messages").insert([hello]);
     }
 
-    renderAllMessages();
-  });
+    return sb.from("messages").select("*").order("time", { ascending: true });
+  }).then(function (res) {
+    if (!res) return;
+    var rows = res && res.data ? res.data : [];
+    if (rows.length > 0) {
+      chatHistory = rows;
+      saveJSON(CHAT_KEY, chatHistory);
+      renderAllMessages();
+    } else if (chatHistory.length > 0) {
+      sb.from("messages").insert(chatHistory);
+    }
+  }).catch(function () {});
 }
 
 function compressSticker(file, maxSize) {
@@ -343,6 +377,7 @@ if (stickerUpload) {
 
     function next() {
       if (index >= files.length) {
+        saveJSON(STICKER_KEY, stickerLibrary);
         renderStickerLibrary();
         e.target.value = "";
         return;
@@ -356,6 +391,7 @@ if (stickerUpload) {
           time: Date.now()
         };
         stickerLibrary.push(item);
+        saveJSON(STICKER_KEY, stickerLibrary);
         if (sb) sb.from("stickers").insert([item]);
         index++;
         next();
@@ -432,6 +468,8 @@ if (chatForm) {
   });
 }
 
+initLocalData();
+
 onAuthReady(function () {
-  loadStickers();
+  loadFromSupabase();
 });
