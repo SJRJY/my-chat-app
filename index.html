@@ -10,16 +10,17 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <button id="menuBtn" class="menu-btn" aria-label="菜单" aria-controls="drawer" aria-expanded="false">☰</button>
+ <header class="topbar">
+  <button id="menuBtn" class="menu-btn" aria-label="菜单">☰</button>
 
-    <div class="topbar-center">
-      < img id="topAvatar" class="top-avatar"
-           src="https://api.dicebear.com/7.x/bottts/svg?seed=lele"
-           alt="头像">
-      <h1 id="viewTitle">聊天</h1>
-    </div>
-  </header>
+  <div class="chat-header-center" id="chatHeaderCenter">
+    <div class="chat-header-avatar" id="chatHeaderAvatar">他</div>
+    <div class="chat-header-name" id="chatHeaderName">他 ›</div>
+  </div>
+
+  <h1 id="viewTitle" class="view-title">聊天</h1>
+  <div class="topbar-placeholder"></div>
+</header>
 
   <aside id="drawer" class="drawer">
     <div class="drawer-header">我的功能</div>
@@ -38,20 +39,46 @@
 
     <!-- 聊天主页面 -->
     <section id="view-chat" class="view active">
-      <div id="messageList" class="message-list">
-        <div class="time-divider">今天 12:30</div>
-        <div class="msg ai">哥哥在</div>
-      </div>
+  <div id="messageList" class="message-list"></div>
 
-      <form id="chatForm" class="chat-form">
-        <button type="button" class="plus-btn" aria-label="更多">+</button>
+  <div id="stickerPanel" class="sticker-panel">
+    <div id="stickerGrid" class="sticker-grid"></div>
+    <label class="sticker-upload">
+      + 上传表情
+      <input id="stickerUpload" type="file" accept="image/*" multiple>
+    </label>
+  </div>
 
-        <div class="input-wrap">
-          <input id="chatInput" type="text" placeholder="说点什么..." autocomplete="off">
-          <button id="sendBtn" type="submit" class="send-btn" aria-label="发送">↑</button>
-        </div>
-      </form>
-    </section>
+  <div id="musicPopup" class="music-popup">
+    <div class="music-popup-head">
+      <span>🎵 一起听歌</span>
+      <button type="button" id="closeMusicPopup">×</button>
+    </div>
+
+    <div class="music-controls">
+      <input id="musicUrlInput" type="text" placeholder="粘贴音频链接 mp3/m4a">
+      <label class="music-upload-label">
+        本地音乐
+        <input id="musicFileInput" type="file" accept="audio/*">
+      </label>
+    </div>
+
+    <audio id="musicAudio" controls></audio>
+
+    <div class="music-ai-row">
+      <input id="musicTitleInput" type="text" placeholder="歌名（可选）">
+      <button type="button" id="musicCommentBtn">让他一起听</button>
+    </div>
+    <div id="musicComment" class="music-comment"></div>
+  </div>
+
+  <form id="chatForm" class="chat-form">
+    <button type="button" id="musicPlusBtn" class="circle-btn plus-btn">＋</button>
+    <button type="button" id="stickerBtn" class="circle-btn sticker-btn">😀</button>
+    <input id="chatInput" type="text" placeholder="说点什么..." autocomplete="off">
+    <button type="submit" class="send-btn">发送</button>
+  </form>
+</section>
 
     <!-- 朋友圈占位 -->
     <section id="view-moments" class="view">
