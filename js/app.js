@@ -1,61 +1,81 @@
-var drawer = document.getElementById("drawer");
-var overlay = document.getElementById("overlay");
-var menuBtn = document.getElementById("menuBtn");
-var viewTitle = document.getElementById("viewTitle");
+const backBtn = document.getElementById("backBtn");
+const chatHeader = document.getElementById("chatHeader");
+const viewTitle = document.getElementById("viewTitle");
+const headerName = document.getElementById("headerName");
+const headerAvatarImg = document.getElementById("headerAvatarImg");
+const headerAvatarDefault = document.getElementById("headerAvatarDefault");
 
-var titles = {
+const titles = {
   chat: "聊天",
   moments: "朋友圈",
-  reminders: "提醒备忘录",
   music: "一起听歌",
-  profile: "头像/设置"
+  profile: "个人资料"
 };
 
-function openDrawer() {
-  drawer.classList.add("open");
-  overlay.classList.add("show");
+function closeBottomPanels() {
+  document.getElementById("stickerPanel")?.classList.remove("open");
+  document.getElementById("plusPanel")?.classList.remove("open");
 }
 
-function closeDrawer() {
-  drawer.classList.remove("open");
-  overlay.classList.remove("show");
+function refreshChatHeader() {
+  const name = localStorage.getItem("ai_name") || "曲奇饼干";
+  const avatar = localStorage.getItem("ai_avatar") || "";
+  headerName.textContent = name + " >";
+
+  if (avatar) {
+    headerAvatarImg.src = avatar;
+    headerAvatarImg.hidden = false;
+    headerAvatarDefault.hidden = true;
+  } else {
+    headerAvatarImg.hidden = true;
+    headerAvatarDefault.hidden = false;
+  }
 }
 
-menuBtn.addEventListener("click", openDrawer);
-overlay.addEventListener("click", closeDrawer);
+window.refreshChatHeader = refreshChatHeader;
 
 function showView(name) {
-  if (!titles[name]) {
-    name = "chat";
-  }
+  if (!titles[name]) name = "chat";
 
-  var views = document.querySelectorAll(".view");
-  var i;
-  for (i = 0; i < views.length; i++) {
-    views[i].classList.remove("active");
-  }
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name)?.classList.add("active");
 
-  var target = document.getElementById("view-" + name);
-  if (target) {
-    target.classList.add("active");
-  }
+  closeBottomPanels();
 
-  viewTitle.textContent = titles[name];
-  closeDrawer();
+  if (name === "chat") {
+    chatHeader.hidden = false;
+    viewTitle.hidden = true;
+    backBtn.hidden = true;
+    refreshChatHeader();
+  } else {
+    chatHeader.hidden = true;
+    viewTitle.hidden = false;
+    viewTitle.textContent = titles[name];
+    backBtn.hidden = false;
+  }
 }
 
 function handleHash() {
-  var name = location.hash.replace("#", "") || "chat";
+  const name = location.hash.replace("#", "") || "chat";
   showView(name);
 }
 
 window.addEventListener("hashchange", handleHash);
 
-var navLinks = document.querySelectorAll(".drawer-nav a");
-for (var j = 0; j < navLinks.length; j++) {
-  navLinks[j].addEventListener("click", function () {
-    setTimeout(closeDrawer, 10);
-  });
-}
+backBtn?.addEventListener("click", () => {
+  location.hash = "#chat";
+});
 
+document.querySelectorAll(".plus-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    closeBottomPanels();
+    location.hash = "#" + btn.dataset.go;
+  });
+});
+
+chatHeader?.addEventListener("click", () => {
+  location.hash = "#profile";
+});
+
+refreshChatHeader();
 handleHash();
