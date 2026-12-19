@@ -12,6 +12,8 @@ var profileData = {
   ai_name: "夏以昼"
 };
 
+var profileSaveTimer = null;
+
 function profileToast(msg) {
   if (!saveTip) return;
   saveTip.textContent = msg;
@@ -45,6 +47,7 @@ function compressProfileImage(file, maxSize) {
 }
 
 function setAvatarBox(imgEl, dataUrl) {
+  if (!imgEl) return;
   var box = imgEl.parentElement;
   if (dataUrl) {
     imgEl.src = dataUrl;
@@ -69,28 +72,32 @@ function applyProfileToUI() {
   }
 }
 
-function saveProfile() {
-  if (sb) {
-    sb.from("app_profile").upsert({
-      id: 1,
-      me_avatar: profileData.me_avatar || "",
-      ai_avatar: profileData.ai_avatar || "",
-      ai_name: profileData.ai_name || "夏以昼",
-      updated_at: new Date().toISOString()
-    });
-  }
+function saveProfileToCloud() {
+  if (!sb) return;
+  sb.from("app_profile").upsert({
+    id: 1,
+    me_avatar: profileData.me_avatar || "",
+    ai_avatar: profileData.ai_avatar || "",
+    ai_name: profileData.ai_name || "夏以昼",
+    updated_at: new Date().toISOString()
+  });
+}
+
+function saveProfileWithToast(msg) {
+  applyProfileToUI();
+  saveProfileToCloud();
+  if (typeof renderMoments === "function") renderMoments();
+  if (msg) profileToast(msg);
 }
 
 function handleAvatarChange(file, key, imgEl) {
   if (!file) return;
+
   compressProfileImage(file).then(function (dataUrl) {
     profileData[key] = dataUrl;
-    applyProfileToUI();
-    saveProfile();
-    profileToast("头像已更新");
-    if (typeof renderMoments === "function") renderMoments();
+    saveProfileWithToast("头像已自动保存");
   }).catch(function () {
-    profileToast("图片处理失败");
+    profileToast("图片处理失败，换一张试试");
   });
 }
 
@@ -108,26 +115,48 @@ if (aiAvatarInput) {
   });
 }
 
-if (saveNameBtn) {
-  saveNameBtn.addEventListener("click", function () {
-    profileData.ai_name = (aiNameInput.value || "").trim() || "曲奇饼干";
+if (aiNameInput) {
+  aiNameInput.addEventListener("input", function () {
+    profileData.ai_name = (aiNameInput.value || "").trim() || "夏以昼";
     applyProfileToUI();
-    saveProfile();
-    profileToast("已保存");
-    if (typeof renderMoments === "function") renderMoments();
+
+    clearTimeout(profileSaveTimer);
+    profileSaveTimer = setTimeout(function () {
+      saveProfileToCloud();
+      if (typeof renderMoments === "function") renderMoments();
+    }, 600);
   });
 }
 
+if (saveNameBtn) {
+  saveNameBtn.addEventListener("click", function () {
+    profileData.ai_name = (aiNameInput.value || "").trim() || "夏以昼";
+    saveProfileWithToast("已自动保存");
+  });
+}
+
+(function loadLocalProfile() {
+  var me = localStorage.getItem("me_avatar") || "";
+  var ai = localStorage.getItem("ai_avatar") || "";
+  var name = localStorage.getItem("ai_name") || "夏以昼";
+
+  profileData.me_avatar = me;
+  profileData.ai_avatar = ai;
+  profileData.ai_name = name;
+  applyProfileToUI();
+})();
+
 onAuthReady(function () {
   if (!sb) return;
-  sb.from("app_profile").select("*").eq("id", 1).single().then(function (res) {
-    if (res && res.data) {
-      profileData.me_avatar = res.data.me_avatar || "";
-      profileData.ai_avatar = res.data.ai_avatar || "";
-      profileData.ai_name = res.data.ai_name || "夏以昼";
+  sb.from("app_profile").select("*").eq("id", 1).then(function (res) {
+    if (res && res.data && res.data.length > 0) {
+      var row = res.data[0];
+      profileData.me_avatar = row.me_avatar || "";
+      profileData.ai_avatar = row.ai_avatar || "";
+      profileData.ai_name = row.ai_name || "夏以昼";
+      applyProfileToUI();
+    } else {
+      saveProfileToCloud();
     }
-    applyProfileToUI();
-  }).catch(function () {
-    applyProfileToUI();
-  });
-});
+  }).catch(function () {});
+});//功能待开发
